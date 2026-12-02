@@ -2,7 +2,7 @@
    Bitácora SAMIC - app.js
    1) Pegá tu URL y tu anon key de Supabase acá abajo.
    ===================================================== */
-const SUPABASE_URL = "https://supabase.com/dashboard/project/rwjpymkviffhrgrpncko";
+const SUPABASE_URL = "https://rwjpymkviffhrgrpncko.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_lJFdrIR3pnWK33EU40ImVw_JGEcDrXZ";
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitácora SAMIC</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= LOGIN / REGISTRO ================= -->
+<div id="authScreen" class="auth">
+  <div class="auth-box">
+    <h1>🏥 SAMIC</h1>
+    <p>Bitácora de Simulación Quirúrgica</p>
+
+    <div class="tabs">
+      <button type="button" id="tabLogin" class="tab active">Ingresar</button>
+      <button type="button" id="tabRegistro" class="tab">Crear cuenta</button>
+    </div>
+
+    <form id="formLogin">
+      <label>Email</label>
+      <input type="email" id="loginEmail" required autocomplete="username">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" required autocomplete="current-password">
+      <button type="submit" class="btn-block">Ingresar</button>
+    </form>
+
+    <form id="formRegistro" class="oculto">
+      <label>Nombre y apellido</label>
+      <input type="text" id="regNombre" required>
+      <label>Año de residencia</label>
+      <select id="regAnio">
+        <option>R1</option>
+        <option>R2</option>
+        <option>R3</option>
+        <option>R4</option>
+      </select>
+      <label>Email</label>
+      <input type="email" id="regEmail" required autocomplete="username">
+      <label>Contraseña (mínimo 6 caracteres)</label>
+      <input type="password" id="regPass" required minlength="6" autocomplete="new-password">
+      <button type="submit" class="btn-block">Crear cuenta</button>
+    </form>
+
+    <div id="authMsg" class="auth-msg"></div>
+  </div>
+</div>
+
+<!-- ================= APLICACIÓN ================= -->
+<div id="appShell" class="oculto">
+
+  <nav class="sidebar">
+    <h2>🏥 SAMIC</h2>
+
+    <a class="menu-item" href="#inicio" data-section="inicio">🏠 Inicio</a>
+    <a class="menu-item" href="#progreso" data-section="progreso">📈 Mi progreso</a>
+    <a class="menu-item" href="#registrar" data-section="registrar">📝 Registrar sesión</a>
+    <a class="menu-item" href="#laparoscopica" data-section="laparoscopica">🔬 Simulación laparoscópica</a>
+    <a class="menu-item" href="#abierta" data-section="abierta">🧵 Cirugía abierta</a>
+    <a class="menu-item solo-instructor" href="#instructor" data-section="instructor">👨‍🏫 Panel instructor</a>
+    <a class="menu-item" href="#dashboard" data-section="dashboard">📊 Dashboard</a>
+
+    <div class="usuario">
+      <strong id="usuarioNombre"></strong>
+      <span id="usuarioRol"></span>
+      <button type="button" id="salirBtn" class="btn-sec btn-block">Cerrar sesión</button>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <h1>Bitácora de Simulación Quirúrgica</h1>
+    <p>Hospital SAMIC El Calafate</p>
+
+    <div class="solo-instructor" style="margin:20px 0;">
+      <input type="text" id="filtroResidente" placeholder="🔍 Buscar residente..." style="max-width:300px;">
+    </div>
+
+    <!-- ===== INICIO ===== -->
+    <section class="view" id="view-inicio">
+
+      <div class="cards">
+        <div class="card"><h3>Sesiones</h3><div class="metric" id="totalSesiones">0</div></div>
+        <div class="card"><h3>GOALS Promedio</h3><div class="metric" id="goalsPromedio">-</div></div>
+        <div class="card"><h3>OSATS Promedio</h3><div class="metric" id="osatsPromedio">-</div></div>
+        <div class="card"><h3>Mejor Tiempo</h3><div class="metric" id="mejorTiempoGlobal">-</div></div>
+        <div class="card"><h3>Objetivos Alcanzados</h3><div class="metric" id="objetivosAlcanzados">0</div></div>
+      </div>
+
+      <div class="section">
+        <h2>Historial</h2>
+        <div class="tabla-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th><th>Residente</th><th>Año</th><th>Instructor</th><th>Ejercicio</th>
+                <th>Intentos</th><th>Mejor Tiempo</th><th>Promedio</th><th>Evaluación</th>
+                <th>Estado</th><th>Debriefing</th>
+              </tr>
+            </thead>
+            <tbody id="tablaInicio"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== MI PROGRESO ===== -->
+    <section class="view" id="view-progreso">
+      <div class="section">
+        <h2>📈 Curvas de progreso</h2>
+
+        <div class="filtros">
+          <div class="solo-instructor">
+            <label>Residente</label>
+            <select id="progresoResidente"></select>
+          </div>
+          <div>
+            <label>Ejercicio</label>
+            <select id="progresoEjercicio"></select>
+          </div>
+        </div>
+
+        <div id="progresoVacio" class="vacio oculto">
+          Todavía no hay sesiones registradas. Cargá la primera en "Registrar sesión" y vas a ver acá tu curva.
+        </div>
+
+        <div id="progresoContenido">
+          <p class="resumen" id="progresoResumen"></p>
+          <h3>Puntaje de evaluación (% del máximo)</h3>
+          <div class="chart-box"><canvas id="chartPuntaje"></canvas></div>
+          <h3>Tiempos (mejor y promedio por sesión)</h3>
+          <div class="chart-box"><canvas id="chartTiempos"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== REGISTRAR SESIÓN ===== -->
+    <section class="view" id="view-registrar">
+      <div class="section">
+        <h2>Registrar Sesión</h2>
+
+        <label>Residente</label>
+        <select id="residenteSel"></select>
+
+        <label>Año</label>
+        <select id="anio">
+          <option>R1</option>
+          <option>R2</option>
+          <option>R3</option>
+          <option>R4</option>
+        </select>
+
+        <label>Instructor</label>
+        <input type="text" id="instructor">
+
+        <label>Fecha</label>
+        <input type="date" id="fecha">
+
+        <label>Ejercicio</label>
+        <select id="ejercicio">
+          <optgroup label="Laparoscopía (GOALS)">
+            <option>PSQ1 - Transferencia de aros</option>
+            <option>PSQ2 - Manipulación de aguja</option>
+            <option>PSQ3 - Nudo extracorpóreo</option>
+            <option>PSQ4 - Endoloop</option>
+            <option>PSQ5 - Sutura intracorpórea</option>
+            <option>PSQ6 - Canulación conducto cístico</option>
+            <option>PSQ7 - Eventroplastia laparoscópica</option>
+          </optgroup>
+          <optgroup label="Cirugía abierta (OSATS)">
+            <option>Nudo instrumental</option>
+            <option>Nudo manual</option>
+            <option>Punto simple</option>
+            <option>Donati</option>
+            <option>Surgete continuo</option>
+            <option>Anastomosis intestinal</option>
+            <option>Anastomosis vascular</option>
+          </optgroup>
+        </select>
+
+        <h3>Tiempos de práctica</h3>
+        <div class="grid-reps">
+          <div><label>Rep. 1</label><input type="text" id="rep1" placeholder="MM:SS"></div>
+          <div><label>Rep. 2</label><input type="text" id="rep2" placeholder="MM:SS"></div>
+          <div><label>Rep. 3</label><input type="text" id="rep3" placeholder="MM:SS"></div>
+          <div><label>Rep. 4</label><input type="text" id="rep4" placeholder="MM:SS"></div>
+          <div><label>Rep. 5</label><input type="text" id="rep5" placeholder="MM:SS"></div>
+          <div><label>Rep. 6</label><input type="text" id="rep6" placeholder="MM:SS"></div>
+          <div><label>Rep. 7</label><input type="text" id="rep7" placeholder="MM:SS"></div>
+          <div><label>Rep. 8</label><input type="text" id="rep8" placeholder="MM:SS"></div>
+        </div>
+
+        <div id="seccionGoals">
+          <h3>GOALS</h3>
+          <input type="number" id="goal1" min="1" max="5" placeholder="Percepción profundidad">
+          <input type="number" id="goal2" min="1" max="5" placeholder="Destreza bimanual">
+          <input type="number" id="goal3" min="1" max="5" placeholder="Eficiencia">
+          <input type="number" id="goal4" min="1" max="5" placeholder="Manejo tisular">
+          <input type="number" id="goal5" min="1" max="5" placeholder="Autonomía">
+          <p id="goalsTotal">GOALS TOTAL: 0/25</p>
+        </div>
+
+        <div id="seccionOSATS">
+          <h3>OSATS</h3>
+          <input type="number" id="osats1" min="1" max="5" placeholder="Respeto tejidos">
+          <input type="number" id="osats2" min="1" max="5" placeholder="Tiempo y movimientos">
+          <input type="number" id="osats3" min="1" max="5" placeholder="Manejo instrumental">
+          <input type="number" id="osats4" min="1" max="5" placeholder="Conocimiento instrumental">
+          <input type="number" id="osats5" min="1" max="5" placeholder="Fluidez operatoria">
+          <input type="number" id="osats6" min="1" max="5" placeholder="Uso de ayudantes">
+          <input type="number" id="osats7" min="1" max="5" placeholder="Conocimiento procedimiento">
+          <p id="osatsTotal">OSATS TOTAL: 0/35</p>
+        </div>
+
+        <h3>Debriefing del instructor</h3>
+        <textarea id="debriefing" rows="5" placeholder="Comentarios, fortalezas, aspectos a mejorar y plan de trabajo"></textarea>
+
+        <button id="guardarBtn" type="button">Guardar Sesión</button>
+      </div>
+    </section>
+
+    <!-- ===== SIMULACIÓN LAPAROSCÓPICA ===== -->
+    <section class="view" id="view-laparoscopica">
+      <div class="section">
+        <h2>🔬 Simulación laparoscópica</h2>
+        <div class="tabla-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th><th>Residente</th><th>Año</th><th>Instructor</th><th>Ejercicio</th>
+                <th>Intentos</th><th>Mejor Tiempo</th><th>Promedio</th><th>Evaluación</th>
+                <th>Estado</th><th>Debriefing</th>
+              </tr>
+            </thead>
+            <tbody id="tablaLapa"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CIRUGÍA ABIERTA ===== -->
+    <section class="view" id="view-abierta">
+      <div class="section">
+        <h2>🧵 Cirugía abierta</h2>
+        <div class="tabla-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th><th>Residente</th><th>Año</th><th>Instructor</th><th>Ejercicio</th>
+                <th>Intentos</th><th>Mejor Tiempo</th><th>Promedio</th><th>Evaluación</th>
+                <th>Estado</th><th>Debriefing</th>
+              </tr>
+            </thead>
+            <tbody id="tablaAbierta"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PANEL INSTRUCTOR ===== -->
+    <section class="view" id="view-instructor">
+      <div class="section">
+        <h2>👨‍🏫 Panel instructor</h2>
+        <p>Resumen de cada residente. Con "Ver progreso" abrís sus curvas.</p>
+        <div class="tabla-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Residente</th><th>Año</th><th>Sesiones</th><th>Última sesión</th>
+                <th>GOALS prom.</th><th>OSATS prom.</th><th>Competentes</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="tablaInstructor"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="view" id="view-dashboard">
+      <div class="section">
+        <h2>📊 Dashboard</h2>
+        <h3>Promedio de evaluación por ejercicio (%)</h3>
+        <div class="chart-box"><canvas id="chartPorEjercicio"></canvas></div>
+        <h3>Sesiones por mes</h3>
+        <div class="chart-box"><canvas id="chartPorMes"></canvas></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
